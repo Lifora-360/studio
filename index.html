@@ -7,6 +7,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
+<script>document.documentElement.classList.add("gating")</script>
+<script type="module" src="assets/js/gate.js"></script>
 <link rel="stylesheet" href="assets/css/base.css">
 <script>(function(){var p=new URLSearchParams(location.search).get("pay");if(p)location.replace("pay/?id="+encodeURIComponent(p));})();</script>
 <style>
@@ -29,7 +31,7 @@
 <main class="home">
   <div class="mark"><img class="lockup" src="assets/img/lockup.webp" alt="Lifora" width="132" height="124"><p class="tagline">A journey to a better life</p></div>
   <h1>Client material for the care team</h1>
-  <p class="sub">Fill in a client’s details and download what you need. Everything is made in this browser; nothing is uploaded.</p>
+  <p class="sub">Fill in a client’s details and download what you need. Profile pictures, test reports and prescriptions are made in this browser; nothing is uploaded.</p>
   <nav class="list" aria-label="Tools">
     <a class="row" href="profile/">
       <div><h2>Profile picture</h2><p>Square card for the client’s WhatsApp group: conditions, allergies, vitals and goals at a glance.</p></div>
@@ -52,6 +54,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </nav>
+  <p class="gate-chip" data-gate-chip hidden></p>
 </main>
 </body>
 </html>
