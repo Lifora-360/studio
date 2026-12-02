@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prices · Lifora</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="preload" href="../assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("gating")</script>
+<script type="module" src="../assets/js/gate.js"></script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<style>
+  .prices-main{max-width:980px;margin:0 auto;padding:36px 28px 120px}
+  .owner-note{font-size:12.5px;color:var(--alert);background:#fbe9e5;border-radius:10px;padding:10px 12px;margin:14px 0 0}
+  .search{position:relative}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--faint)}
+  .search input{width:100%;background:var(--paper);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px 10px 36px;font-size:15px}
+  .search input:focus{border-color:var(--teal);outline:none;box-shadow:var(--focus)}
+  .p-tools{display:flex;gap:12px;align-items:center;margin:26px 0 14px;flex-wrap:wrap}
+  .p-tools .search{flex:1;min-width:220px;margin:0}
+  .p-tools .hint{font-size:13px;color:var(--muted)}
+  .ptable{width:100%;border-collapse:collapse;font-size:14px}
+  .ptable th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line-2)}
+  .ptable th.num{text-align:right}
+  .ptable td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .ptable td.name{font-weight:700}
+  .ptable td.name small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .ptable tr.first td{border-top:1px solid var(--line-2)}
+  .ptable td.pack{color:var(--muted);white-space:nowrap}
+  .ptable td.num{text-align:right}
+  .ptable input{width:110px;text-align:right;border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;font:inherit;font-variant-numeric:tabular-nums;background:var(--paper)}
+  .ptable input:focus{border-color:var(--teal);outline:none;box-shadow:var(--focus)}
+  .ptable input.changed{border-color:var(--gold,#b8892e);background:#fff8ea}
+  .ptable input.bad{border-color:var(--alert)}
+  .ptable .margin{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+  .ptable .margin.low{color:var(--alert);font-weight:600}
+  .ptable tr.hidden-by-search{display:none}
+  .savebar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 28px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+  .savebar .status{font-size:14px;color:var(--muted)}
+  .savebar .acts{display:flex;gap:10px}
+  .ptable-wrap{overflow-x:auto}
+  @media (max-width:720px){
+    .prices-main{padding:24px 16px 120px}
+    .savebar{padding:12px 16px}
+    .ptable input{width:84px}
+    .ptable th:nth-child(5),.ptable td:nth-child(5){display:none}
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/img/emblem-sm.webp" alt="" width="30" height="28"><span>Lifora</span></a>
+  <nav class="tabs" aria-label="Tools"><a href="../cost-sheets/">Cost sheets</a><a href="../payments/">Payments</a></nav>
+</header>
+<main class="prices-main">
+  <h1 class="form-title">Supplement prices</h1>
+  <p class="form-lede">Change the original (cost) price and the client price of any supplement. New bills and cost sheets use the new prices; saved ones keep theirs.</p>
+  <p class="owner-note">Admin only. Original prices are never shown to staff or clients.</p>
+
+  <form id="signin" class="fields" style="grid-template-columns:1fr;margin-top:24px;max-width:420px" hidden novalidate>
+    <div class="f"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>
+    <div class="f"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <button class="btn btn-primary" type="submit">Sign in</button>
+    <p class="f"><span class="error" id="signinErr" style="display:block"></span></p>
+  </form>
+
+  <p class="form-lede" id="noAccess" hidden style="margin-top:24px">Only the admin can change prices. <a href="../supplements/">Go to Supplements</a></p>
+
+  <div id="app" hidden>
+    <div class="p-tools">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="Find a supplement" aria-label="Find a supplement" autocomplete="off">
+      </div>
+      <span class="hint" id="count"></span>
+    </div>
+    <div class="ptable-wrap">
+      <table class="ptable">
+        <thead><tr><th>Supplement</th><th>Bottle</th><th class="num">Original price (₹)</th><th class="num">Client price (₹)</th><th class="num">Margin</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" id="loadingCell"></td></tr></tbody>
+      </table>
+    </div>
+    <p style="margin-top:18px"><button class="linkbtn" id="signout" type="button">Sign out</button></p>
+  </div>
+</main>
+<div class="savebar" id="savebar" hidden>
+  <span class="status" id="status" aria-live="polite"></span>
+  <div class="acts">
+    <button class="btn btn-line" id="undoBtn" type="button">Undo changes</button>
+    <button class="btn btn-primary" id="saveBtn" type="button">Save prices</button>
+  </div>
+</div>
+<script type="module" src="../assets/js/prices.js"></script>
+</body>
+</html>
