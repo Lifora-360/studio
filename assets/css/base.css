@@ -181,3 +181,25 @@ a{color:inherit}
 @keyframes logo-trace-loader-loop { to { stroke-dashoffset: -1; } }
 .logo-loader{display:block;color:var(--teal);overflow:visible}
 .logo-loader-host{display:grid;place-items:center;min-height:140px;padding:24px 0}
+
+/* ---------- sign-in gate (assets/js/gate.js) ---------- */
+html.gating body>:not(.gate){visibility:hidden}
+.gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px 16px;background:var(--mist)}
+.gate:not(.ready) .gate-card{visibility:hidden}
+.gate-card{width:100%;max-width:380px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:36px 28px 28px;text-align:center}
+.gate-card img{display:block;margin:0 auto 14px}
+.gate-card h1{font:500 28px/1.2 var(--serif);color:var(--teal);margin:0 0 6px}
+.gate-sub{color:var(--muted);margin:0 0 26px;font-size:14.5px}
+.gate-google{width:100%;padding:12px 18px}
+.gate-google svg{width:18px;height:18px}
+.gate-link{background:none;border:0;padding:6px;margin-top:14px;color:var(--muted);font-size:13.5px;text-decoration:underline;cursor:pointer}
+.gate-link:hover{color:var(--teal)}
+.gate form{display:grid;gap:6px;text-align:left;margin-top:18px}
+.gate label{font-size:13px;font-weight:600;color:var(--muted);margin-top:6px}
+.gate input{border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;width:100%}
+.gate input:focus{border-color:var(--teal);outline:none;box-shadow:var(--focus)}
+.gate form .btn{margin-top:12px;width:100%}
+.gate-err{color:var(--alert);font-size:13.5px;margin:14px 0 0;min-height:1em}
+.gate-err:empty{display:none}
+.gate-chip{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:40px}
+.gate-chip button{background:none;border:0;padding:0;color:var(--teal);font-weight:600;cursor:pointer;text-decoration:underline}

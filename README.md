@@ -39,11 +39,19 @@ is too long for one A4 sheet.
 
 ## Sign-in and roles
 
+Every page except the public checkout (`/pay/`) is behind a sign-in gate (`assets/js/gate.js`). People sign in with
+**Google** (any Google account, including personal Gmail) or with an email and password, and get in only if their
+email is on the Studio list below. Someone who signs in but isn't on the list is signed out with a message.
+Lives at **studio.lifora360health.com** (the root domain is kept for the public website).
+
+To let someone in: add their email (lower case) to the `studio_staff` table in Supabase. That's the whole allow list.
+Google sign-in needs the Google provider turned on in Supabase → Authentication → Sign In / Providers.
+
 - **Admin** (`payment_admins`): everything, including cost prices and `/cost-sheets/`.
 - **Staff** (`studio_staff`, by email): Supplements, payment links and the payment register. Staff never
   receive cost prices: the catalogue comes from `get_supplement_catalogue()` without them, and orders are
   saved through `save_supplement_order()`, which looks the costs up in the database.
-- To add staff: create the user in Supabase → Authentication, then add their email to `studio_staff`.
+- To add staff: add their email to `studio_staff`. With Google sign-in they need no password; for password sign-in, also create the user in Supabase → Authentication.
 
 ## Supplements
 
