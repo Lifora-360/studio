@@ -203,3 +203,6 @@ html.gating body>:not(.gate){visibility:hidden}
 .gate-err:empty{display:none}
 .gate-chip{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);margin-top:auto;padding-top:40px}
 .gate-chip button{background:none;border:0;padding:0;color:var(--teal);font-weight:600;cursor:pointer;text-decoration:underline}
+.gate form#gateLink{margin-top:0}
+.gate-sent{background:var(--mist);border-radius:8px;padding:14px;font-size:14px;color:var(--ink);text-align:left;margin:0}
+.gate-google{margin-top:12px}
