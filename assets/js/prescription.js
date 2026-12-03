@@ -1,6 +1,6 @@
 import { $, store, readSharedClient, writeSharedClient, fontsReady, frameScheduler, safePart,
   downloadBlob, shareBlob, canShareFiles, toast, loadScript, ICON, dynamicButton } from './common.js';
-import { DOCTORS, PRESETS, DOSAGE_FORMS } from './rx-config.js';
+import { DOCTORS, PRESETS, DOSAGE_FORMS, DOSE_UNITS, FORM_UNIT, FOOD, DURATIONS } from './rx-config.js';
 import { counter } from './counter.js';
 import { sectionRail } from './rail.js';
 let medCounter = null;
@@ -14,7 +14,13 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const val = (id) => String($(id).value || '').trim();
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const ddmmyyyy = (v) => { if (!v) return ''; const [y, m, d] = v.split('-'); return `${d}/${m}/${y}`; };
-const blankRow = () => ({ medicine: '', form: '', frequency: '', duration: '' });
+const blankRow = () => ({ medicine: '', form: '', amount: '', unit: '', m: false, a: false, e: false, n: false, food: '', frequency: '', duration: '' });
+const WHEN = [['m', 'Morning'], ['a', 'Afternoon'], ['e', 'Evening'], ['n', 'Night']];
+/* How the dose reads on the page, e.g. "1 tab", "5 ml". */
+const unitOf = (r) => r.unit || FORM_UNIT[r.form] || 'tab';
+const doseText = (r) => (String(r.amount || '').trim() ? `${String(r.amount).trim()} ${unitOf(r)}` : '');
+/* "Morning – Night" plus food and any "how often" note. */
+const whenText = (r) => WHEN.filter(([k]) => r[k]).map(([, l]) => l).join(' – ');
 
 /* ==========================================================================
    Doctors (config list + ones saved on this device)
@@ -91,10 +97,58 @@ function renderRows() {
       if (key === 'medicine') input.addEventListener('change', () => rememberMedicine(input.value.trim()));
       box.append(lab, input); f.appendChild(box);
     };
-    field('medicine', 'Medicine and strength', true, () => { const n = el('input'); n.setAttribute('list', 'medList'); n.placeholder = 'e.g. Inj. Vitamin B12 1500 mcg'; n.autocomplete = 'off'; return n; });
-    field('form', 'Dosage form', false, () => { const n = el('input'); n.setAttribute('list', 'formList'); return n; });
-    field('frequency', 'Frequency', false, () => { const n = el('input'); return n; });
-    field('duration', 'Duration', true, () => { const n = el('input'); return n; });
+    field('medicine', 'Medicine and strength', true, () => { const n = el('input'); n.setAttribute('list', 'medList'); n.placeholder = 'e.g. Tab. Vitamin D3 60000 IU'; n.autocomplete = 'off'; return n; });
+
+    // Dosage form: a dropdown, keeping any older typed value as an option.
+    const formBox = el('div', 'f'); const fl = el('label', null, 'Dosage form'); const fs = el('select'); fs.id = `rx-form-${i}`; fl.htmlFor = fs.id;
+    fs.appendChild(new Option('Choose…', ''));
+    [...DOSAGE_FORMS, ...(r.form && !DOSAGE_FORMS.includes(r.form) ? [r.form] : [])].forEach((x) => fs.appendChild(new Option(x, x)));
+    fs.value = r.form || '';
+    fs.addEventListener('change', () => {
+      r.form = fs.value;
+      // The unit follows the form (tab, ml, drops…) unless it was chosen by hand.
+      if (!r.unitSet) r.unit = '';
+      renderRows(); changed();
+    });
+    formBox.append(fl, fs); f.appendChild(formBox);
+
+    // How much: amount + unit.
+    const amtBox = el('div', 'f'); const al = el('label', null, 'How much'); const amtRow = el('div', 'rx-amt');
+    const ai = el('input'); ai.id = `rx-amount-${i}`; al.htmlFor = ai.id; ai.inputMode = 'decimal'; ai.placeholder = '1'; ai.value = r.amount || '';
+    ai.addEventListener('input', () => { r.amount = ai.value; changed(); });
+    const us = el('select'); us.setAttribute('aria-label', 'Unit');
+    [...DOSE_UNITS, ...(r.unit && !DOSE_UNITS.includes(r.unit) ? [r.unit] : [])].forEach((u) => us.appendChild(new Option(u, u)));
+    us.value = unitOf(r);
+    us.addEventListener('change', () => { r.unit = us.value; r.unitSet = true; changed(); });
+    amtRow.append(ai, us); amtBox.append(al, amtRow); f.appendChild(amtBox);
+
+    // When: morning / afternoon / evening / night, any combination.
+    const whenBox = el('div', 'f wide'); whenBox.appendChild(el('span', 'label', 'When'));
+    const chips = el('div', 'rx-when'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'When to take');
+    WHEN.forEach(([k, label]) => {
+      const b = el('button', null, label); b.type = 'button'; b.setAttribute('aria-pressed', String(!!r[k]));
+      b.addEventListener('click', () => { r[k] = !r[k]; b.setAttribute('aria-pressed', String(r[k])); changed(); });
+      chips.appendChild(b);
+    });
+    whenBox.appendChild(chips); f.appendChild(whenBox);
+
+    // With food.
+    const foodBox = el('div', 'f'); const fdl = el('label', null, 'Food'); const fds = el('select'); fds.id = `rx-food-${i}`; fdl.htmlFor = fds.id;
+    fds.appendChild(new Option('—', ''));
+    [...FOOD, ...(r.food && !FOOD.includes(r.food) ? [r.food] : [])].forEach((x) => fds.appendChild(new Option(x, x)));
+    fds.value = r.food || '';
+    fds.addEventListener('change', () => { r.food = fds.value; changed(); });
+    foodBox.append(fdl, fds); f.appendChild(foodBox);
+
+    field('frequency', 'How often (optional)', false, () => { const n = el('input'); n.placeholder = 'e.g. Once a week, SOS'; return n; });
+
+    // How long: typed, with one-tap picks.
+    const durBox = el('div', 'f wide'); const dl = el('label', null, 'How long'); const di = el('input'); di.id = `rx-duration-${i}`; dl.htmlFor = di.id;
+    di.placeholder = 'e.g. 1 month'; di.value = r.duration || '';
+    di.addEventListener('input', () => { r.duration = di.value; changed(); });
+    const picks = el('div', 'rx-durs');
+    DURATIONS.forEach((d) => { const b = el('button', 'linkbtn', d); b.type = 'button'; b.addEventListener('click', () => { r.duration = d; di.value = d; changed(); }); picks.appendChild(b); });
+    durBox.append(dl, di, picks); f.appendChild(durBox);
     const acts = el('div', 'rx-row-acts');
     if (i > 0) { const up = el('button', 'linkbtn', 'Move up'); up.type = 'button'; up.addEventListener('click', () => { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; renderRows(); changed(); }); acts.appendChild(up); }
     const rm = el('button', 'linkbtn', 'Remove'); rm.type = 'button';
@@ -112,8 +166,8 @@ function renderRows() {
   $('rxWord').textContent = filled ? ' on the prescription' : '';
 }
 function addRow(data) {
-  const empty = rows.findIndex((r) => !r.medicine.trim() && !r.form && !r.frequency && !r.duration);
-  if (empty >= 0) rows[empty] = { ...data }; else if (rows.length < MAX_ROWS) rows.push({ ...data });
+  const empty = rows.findIndex((r) => !r.medicine.trim() && !r.form && !r.amount && !r.frequency && !r.duration && !WHEN.some(([k]) => r[k]));
+  if (empty >= 0) rows[empty] = { ...blankRow(), ...data }; else if (rows.length < MAX_ROWS) rows.push({ ...blankRow(), ...data });
   else { toast(`Up to ${MAX_ROWS} medicines fit on one page.`); return; }
   renderRows(); changed();
 }
@@ -148,14 +202,20 @@ function buildPage() {
   p.append(el('div', 'rx-symbol', 'Rx'));
   const table = el('table', 'rx-table');
   const thead = el('thead'); const hr = el('tr');
-  ['Medicine', 'Dosage Form', 'Frequency', 'Duration'].forEach((h) => hr.appendChild(el('th', null, h)));
+  ['Medicine', 'Dose', 'When', 'How long'].forEach((h) => hr.appendChild(el('th', null, h)));
   thead.appendChild(hr);
   const tbody = el('tbody');
   const meds = rows.filter((r) => r.medicine.trim());
   if (!meds.length) { const tr = el('tr', 'empty'); const td = el('td', null, 'Add medicines on the left'); td.colSpan = 4; tr.appendChild(td); tbody.appendChild(tr); }
   meds.forEach((r, i) => {
     const tr = el('tr');
-    [`${i + 1}. ${r.medicine.trim()}`, r.form, r.frequency, r.duration].forEach((t) => tr.appendChild(el('td', null, (t || '').trim())));
+    const name = el('td', null, `${i + 1}. ${r.medicine.trim()}`);
+    if (r.form) name.appendChild(el('small', null, r.form));
+    const when = el('td');
+    const w = whenText(r);
+    if (w) when.appendChild(el('span', null, w));
+    [r.food, (r.frequency || '').trim()].filter(Boolean).forEach((t) => when.appendChild(el(w || when.childNodes.length ? 'small' : 'span', null, t)));
+    tr.append(name, el('td', null, doseText(r)), when, el('td', null, (r.duration || '').trim()));
     tbody.appendChild(tr);
   });
   table.append(thead, tbody);
@@ -295,12 +355,9 @@ async function onShare() {
    ========================================================================== */
 function init() {
   document.querySelectorAll('[data-icon]').forEach((n) => { n.outerHTML = ICON[n.dataset.icon]; });
-  const formList = el('datalist'); formList.id = 'formList';
-  DOSAGE_FORMS.forEach((f) => formList.appendChild(new Option(f)));
-  document.body.appendChild(formList);
   PRESETS.forEach((p) => {
     const b = el('button', 'preset', p.label); b.type = 'button';
-    b.addEventListener('click', () => addRow({ medicine: p.medicine, form: p.form, frequency: p.frequency, duration: p.duration }));
+    b.addEventListener('click', () => addRow({ medicine: p.medicine, form: p.form, amount: p.amount || '', unit: p.unit || '', frequency: p.frequency || '', duration: p.duration || '' }));
     $('rxPresets').appendChild(b);
   });
   fillMedList();
