@@ -1,0 +1,6 @@
+# Not part of the website: AI-assistant context and the code graph
+graphify-out
+.claude
+CLAUDE.md
+.graphifyignore
+supabase

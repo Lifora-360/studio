@@ -1,0 +1,3 @@
+# Third-party minified libraries: no project logic, only noise in the graph
+vendor/
+*.min.js

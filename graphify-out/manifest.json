@@ -1,0 +1,290 @@
+{
+  "assets/css/base.css": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.51734,
+    "ast_hash": "8b7bcc1b6954e5b2b32c40cc26ac39db",
+    "semantic_hash": ""
+  },
+  "assets/css/pay.css": {
+    "mtime": 1795556463.6420321,
+    "seen": 1796277603.5173447,
+    "ast_hash": "1629d040d1537e7b47644234dfbdfecc",
+    "semantic_hash": ""
+  },
+  "assets/css/report.css": {
+    "mtime": 1795553082.6483457,
+    "seen": 1796277603.5173469,
+    "ast_hash": "27e6863e7b44ad5c3a4fa5caade53bf8",
+    "semantic_hash": ""
+  },
+  "assets/css/rx.css": {
+    "mtime": 1796277470.8018315,
+    "seen": 1796277603.517348,
+    "ast_hash": "5255e78c8c5c9d0b51ffbaa47376df6d",
+    "semantic_hash": ""
+  },
+  "assets/css/sup.css": {
+    "mtime": 1795847721.0736427,
+    "seen": 1796277603.5173488,
+    "ast_hash": "c5219765afaee7ee4707b6a546f07023",
+    "semantic_hash": ""
+  },
+  "assets/js/checkout.js": {
+    "mtime": 1795555552.5301886,
+    "seen": 1796277603.51735,
+    "ast_hash": "e3269d12adf9ba8db2f50e3a07682364",
+    "semantic_hash": ""
+  },
+  "assets/js/common.js": {
+    "mtime": 1795553082.648883,
+    "seen": 1796277603.5173507,
+    "ast_hash": "cc5ff85b1dbe947acf503f9fe0357067",
+    "semantic_hash": ""
+  },
+  "assets/js/costsheet.js": {
+    "mtime": 1795552549.1699495,
+    "seen": 1796277603.5173516,
+    "ast_hash": "64f0ca3278c8eb78cdc4400e60f72a55",
+    "semantic_hash": ""
+  },
+  "assets/js/costsheets.js": {
+    "mtime": 1795556702.4384365,
+    "seen": 1796277603.5173528,
+    "ast_hash": "5a33d46d5829b450aaa0fa01f90227c2",
+    "semantic_hash": ""
+  },
+  "assets/js/counter.js": {
+    "mtime": 1795361687.4092293,
+    "seen": 1796277603.5173535,
+    "ast_hash": "1f2f858c0ea1e2f913f599962ecc0718",
+    "semantic_hash": ""
+  },
+  "assets/js/gate.js": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.5173545,
+    "ast_hash": "671676e46aae39227128ac425727163c",
+    "semantic_hash": ""
+  },
+  "assets/js/logo-data.js": {
+    "mtime": 1795554505.8081193,
+    "seen": 1796277603.5173552,
+    "ast_hash": "50e790191b31b45c1eb4259640462b4f",
+    "semantic_hash": ""
+  },
+  "assets/js/logo-loader.js": {
+    "mtime": 1795554548.385274,
+    "seen": 1796277603.5173564,
+    "ast_hash": "854a658fa11572296d3bb61d02b5043a",
+    "semantic_hash": ""
+  },
+  "assets/js/pay-config.js": {
+    "mtime": 1795553841.9779978,
+    "seen": 1796277603.517357,
+    "ast_hash": "8f9de7a8cdef74f6b044e02a82ac4ec3",
+    "semantic_hash": ""
+  },
+  "assets/js/payments.js": {
+    "mtime": 1796218363.2293851,
+    "seen": 1796277603.5173583,
+    "ast_hash": "151b7e437d5d180c923944d020b8854f",
+    "semantic_hash": ""
+  },
+  "assets/js/prescription.js": {
+    "mtime": 1796277454.5205796,
+    "seen": 1796277603.517359,
+    "ast_hash": "3a98cbec745c91545ea37698be2b0252",
+    "semantic_hash": ""
+  },
+  "assets/js/prices.js": {
+    "mtime": 1796218356.2226977,
+    "seen": 1796277603.5173602,
+    "ast_hash": "004504efe98ea0af19f83d1f2b4c1e11",
+    "semantic_hash": ""
+  },
+  "assets/js/profile.js": {
+    "mtime": 1795556742.2092025,
+    "seen": 1796277603.517361,
+    "ast_hash": "3bc049457cec5dbce71827812dc27e61",
+    "semantic_hash": ""
+  },
+  "assets/js/rail.js": {
+    "mtime": 1795554908.9356139,
+    "seen": 1796277603.5173616,
+    "ast_hash": "13e2d138e3c7f68b91037374caa4d4f9",
+    "semantic_hash": ""
+  },
+  "assets/js/report.js": {
+    "mtime": 1795556702.4411929,
+    "seen": 1796277603.5173624,
+    "ast_hash": "79b2bfcef3ab515ce21cdb654be48cd7",
+    "semantic_hash": ""
+  },
+  "assets/js/rx-config.js": {
+    "mtime": 1796277411.0587893,
+    "seen": 1796277603.5173635,
+    "ast_hash": "e1cec0ef24a9dd0e604fb6eaa453209c",
+    "semantic_hash": ""
+  },
+  "assets/js/supplements.js": {
+    "mtime": 1795847665.7898831,
+    "seen": 1796277603.5173643,
+    "ast_hash": "4ba6db4382416441b94c1b6c2d548c67",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261122_checkout_v2.sql": {
+    "mtime": 1795356189.6207857,
+    "seen": 1796277603.5173652,
+    "ast_hash": "7cdf579af7b432b53d4ec54b820ed1b7",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261124_lift_text_limits.sql": {
+    "mtime": 1795556702.418568,
+    "seen": 1796277603.517366,
+    "ast_hash": "35a0be2bbdcc9debd3467a32c6c4c8c3",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261124_studio_roles.sql": {
+    "mtime": 1795552140.5278296,
+    "seen": 1796277603.517367,
+    "ast_hash": "b799ead2757baabd403f15b3d7bceec0",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261124_supplement_catalogue.sql": {
+    "mtime": 1795549733.6633773,
+    "seen": 1796277603.5173678,
+    "ast_hash": "9d006b66b742dcc7129e364b48a97439",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261124_supplement_orders.sql": {
+    "mtime": 1795550934.1346617,
+    "seen": 1796277603.5173686,
+    "ast_hash": "310350f8ecd7fcf60a742753099126e3",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261202_admin_edit_prices.sql": {
+    "mtime": 1796218470.9987018,
+    "seen": 1796277603.5173693,
+    "ast_hash": "b6f0037696c56a7e5e768e9b84019012",
+    "semantic_hash": ""
+  },
+  "supabase/schema.sql": {
+    "mtime": 1795356180.852198,
+    "seen": 1796277603.5173705,
+    "ast_hash": "c127932c5f2f465b1a00647f7c6ef88a",
+    "semantic_hash": ""
+  },
+  "vercel.json": {
+    "mtime": 1795553918.8016467,
+    "seen": 1796277603.5173714,
+    "ast_hash": "316d0e915df0b6c5154e8d5360c23ba3",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.5173721,
+    "ast_hash": "fdab6056e760f4f49032a33cc5c13df4",
+    "semantic_hash": ""
+  },
+  "assets/fonts/OFL-eb-garamond.txt": {
+    "mtime": 1795550904.9019492,
+    "seen": 1796277603.5173728,
+    "ast_hash": "c3722e191fd09a1822fe8dcd0ad85bf0",
+    "semantic_hash": ""
+  },
+  "assets/fonts/OFL-figtree.txt": {
+    "mtime": 1795356133.0475893,
+    "seen": 1796277603.5173738,
+    "ast_hash": "a946e88e6dc2ee0873f2bce79a52d99b",
+    "semantic_hash": ""
+  },
+  "assets/fonts/OFL-playfair.txt": {
+    "mtime": 1795356133.047745,
+    "seen": 1796277603.5173745,
+    "ast_hash": "9d5f6707110eabdf440d4006ffb9fb7c",
+    "semantic_hash": ""
+  },
+  "cost-sheets/index.html": {
+    "mtime": 1796218363.2311678,
+    "seen": 1796277603.5173752,
+    "ast_hash": "aada07c23ea13fd114f0b94c66f7d722",
+    "semantic_hash": ""
+  },
+  "index.html": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.5173762,
+    "ast_hash": "06aa299f86f6309436bccfb1c958dc9a",
+    "semantic_hash": ""
+  },
+  "pay/index.html": {
+    "mtime": 1795556463.641689,
+    "seen": 1796277603.5173771,
+    "ast_hash": "fc83525a52c16d4df94bf3fd99ee81b5",
+    "semantic_hash": ""
+  },
+  "payments/index.html": {
+    "mtime": 1796218363.2275307,
+    "seen": 1796277603.5173776,
+    "ast_hash": "43d0fe104215b9860896ad4db469a36d",
+    "semantic_hash": ""
+  },
+  "prescription/index.html": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.5173788,
+    "ast_hash": "9a49554bd64876882e651d0c5be54e65",
+    "semantic_hash": ""
+  },
+  "prices/index.html": {
+    "mtime": 1796218410.7774417,
+    "seen": 1796277603.5173795,
+    "ast_hash": "2faab83405f285bac34c9e87c474f650",
+    "semantic_hash": ""
+  },
+  "profile/index.html": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.5173802,
+    "ast_hash": "63ee532a3162de6bcf456363f8a6f905",
+    "semantic_hash": ""
+  },
+  "report/index.html": {
+    "mtime": 1796218310.0146961,
+    "seen": 1796277603.517381,
+    "ast_hash": "aaefcb1a96f3ef2d10c7764353e0d329",
+    "semantic_hash": ""
+  },
+  "robots.txt": {
+    "mtime": 1795356133.0494158,
+    "seen": 1796277603.517382,
+    "ast_hash": "f71d20196d4caf35b6a670db8c70b03d",
+    "semantic_hash": ""
+  },
+  "supplements/index.html": {
+    "mtime": 1796218310.018696,
+    "seen": 1796277603.517383,
+    "ast_hash": "eced46020e2f97cb8302f25cba0c5f18",
+    "semantic_hash": ""
+  },
+  "assets/img/emblem-sm.webp": {
+    "mtime": 1795553905.5240836,
+    "seen": 1796277603.517384,
+    "ast_hash": "61800d4da0940f5e4a2115037efbdc31",
+    "semantic_hash": ""
+  },
+  "assets/img/emblem.webp": {
+    "mtime": 1795356133.0482666,
+    "seen": 1796277603.5173848,
+    "ast_hash": "7407d51697737bf0136d46e3ebf601f8",
+    "semantic_hash": ""
+  },
+  "assets/img/favicon.png": {
+    "mtime": 1795356133.0489225,
+    "seen": 1796277603.5173855,
+    "ast_hash": "7f3c7a7f0df3603db3825416dadda9a7",
+    "semantic_hash": ""
+  },
+  "assets/img/lockup.webp": {
+    "mtime": 1795356133.0489225,
+    "seen": 1796277603.5173864,
+    "ast_hash": "aef015c85b3a942f534739ac1762dc34",
+    "semantic_hash": ""
+  }
+}
