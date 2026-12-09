@@ -135,3 +135,13 @@
 .doc-table td.dose-text{text-align:center;font-weight:600}
 .sup-top .sup-name{flex:1;min-width:0}
 .sup-name input{width:100%}
+
+/* past bills */
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:340px;overflow:auto}
+.hist-item{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 6px;border-bottom:1px solid var(--line);border-radius:8px}
+.hist-item.current{background:#e7efe6}
+.hist-item b{font-size:15px}
+.hist-item .sub{font-size:12.5px;color:var(--muted)}
+.hist-item .amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hist-acts{grid-column:1/-1;display:flex;gap:18px}
+.hist .empty{color:var(--muted);padding:20px 4px}
