@@ -6,7 +6,7 @@
 <title>Payment · Lifora</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0a2422">
 <link rel="icon" href="../assets/img/favicon.png" type="image/png">
 <link rel="preconnect" href="https://xjqcurdcgxejhqixfdwz.supabase.co" crossorigin>
 <script>
@@ -34,48 +34,69 @@
 <link rel="stylesheet" href="../assets/css/pay.css">
 </head>
 <body class="checkout-body">
+<div class="co-sky" aria-hidden="true">
+  <svg class="co-bloom" viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1">
+    <g transform="translate(300 330)">
+      <path d="M0 40C-26 -10 -26 -90 0 -150C26 -90 26 -10 0 40Z"/>
+      <path d="M0 40C-50 0 -90 -60 -96 -128C-50 -110 -12 -60 0 40Z"/>
+      <path d="M0 40C50 0 90 -60 96 -128C50 -110 12 -60 0 40Z"/>
+      <path d="M0 40C-70 30 -140 -10 -176 -66C-120 -70 -50 -30 0 40Z"/>
+      <path d="M0 40C70 30 140 -10 176 -66C120 -70 50 -30 0 40Z"/>
+      <path d="M-210 70C-120 40 -50 52 0 40C50 52 120 40 210 70"/>
+    </g>
+  </svg>
+</div>
 <main class="checkout">
   <header class="co-brand"><img src="../assets/img/emblem-sm.webp" alt="" width="36" height="34"><span>Lifora</span></header>
 
   <section id="loading" class="co-wait" aria-busy="true"><p class="co-muted">Loading your payment…</p></section>
 
-  <section id="due" class="co-card" hidden>
-    <p class="co-for" id="coFor"></p>
-    <p class="co-amount" id="coAmount"></p>
-    <p class="co-purpose" id="coPurpose"></p>
-
-    <a class="btn btn-primary co-pay" id="coPay" href="#">Pay with a UPI app</a>
-    <p class="co-hint" id="coHint">Opens your UPI app with the amount filled in. Or choose your app:</p>
-    <div class="co-apps" id="coApps">
-      <a class="co-app" data-app="gpay" href="#">Google Pay</a>
-      <a class="co-app" data-app="phonepe" href="#">PhonePe</a>
-      <a class="co-app" data-app="paytm" href="#">Paytm</a>
+  <section id="due" class="co-due" hidden>
+    <div class="co-hero">
+      <p class="co-for" id="coFor"></p>
+      <p class="co-amount" id="coAmount"></p>
+      <p class="co-purpose" id="coPurpose"></p>
+      <ul class="co-trust">
+        <li>Paid straight to Lifora by UPI</li>
+        <li>No card details, no extra fees</li>
+      </ul>
     </div>
-    <p class="co-hint co-desk-hint" id="coDeskHint" hidden>On a computer? Scan the QR code below with your phone.</p>
 
-    <div class="co-qr" id="coQrWrap">
-      <div id="coQr" class="qr" role="img" aria-label="UPI QR code"></div>
-      <p class="co-muted">Scan with any UPI app</p>
-    </div>
-    <button class="linkbtn co-showqr" id="coShowQr" type="button" hidden>Show QR code instead</button>
-
-    <dl class="co-to">
-      <div><dt>Paying to</dt><dd><span id="coPayee"></span></dd></div>
-      <div><dt>UPI ID</dt><dd><span id="coUpi"></span> <button class="linkbtn" data-copy="upi" type="button">Copy</button></dd></div>
-      <div><dt>Amount</dt><dd><span id="coAmt2"></span> <button class="linkbtn" data-copy="amount" type="button">Copy</button></dd></div>
-    </dl>
-
-    <form class="co-ref" id="coRefForm" novalidate>
-      <h2>Paid already?</h2>
-      <p class="co-muted">Enter the 12-digit UTR or transaction ID from your UPI app so we can match your payment.</p>
-      <div class="co-ref-row">
-        <input id="coRef" inputmode="text" autocomplete="off" maxlength="40" placeholder="e.g. 431245678901" aria-label="Transaction reference">
-        <button class="btn btn-line" type="submit">Send</button>
+    <div class="co-card">
+      <p class="co-step"><span>1</span>Pay</p>
+      <a class="btn btn-primary co-pay" id="coPay" href="#">Pay with a UPI app</a>
+      <p class="co-hint" id="coHint">Opens your UPI app with the amount filled in. Or choose your app:</p>
+      <div class="co-apps" id="coApps">
+        <a class="co-app" data-app="gpay" href="#">Google Pay</a>
+        <a class="co-app" data-app="phonepe" href="#">PhonePe</a>
+        <a class="co-app" data-app="paytm" href="#">Paytm</a>
       </div>
-      <p class="co-msg" id="coRefMsg" role="status"></p>
-    </form>
+      <p class="co-hint co-desk-hint" id="coDeskHint" hidden>On a computer? Scan the QR code below with your phone.</p>
 
-    <p class="co-safe">Lifora will never ask for your UPI PIN or an OTP. Check the name and amount in your app before you approve.</p>
+      <div class="co-qr" id="coQrWrap">
+        <div class="co-qr-frame"><div id="coQr" class="qr" role="img" aria-label="UPI QR code"></div></div>
+        <p class="co-muted">Scan with any UPI app</p>
+      </div>
+      <button class="linkbtn co-showqr" id="coShowQr" type="button" hidden>Show QR code instead</button>
+
+      <dl class="co-to">
+        <div><dt>Paying to</dt><dd><span id="coPayee"></span></dd></div>
+        <div><dt>UPI ID</dt><dd><span id="coUpi"></span> <button class="linkbtn" data-copy="upi" type="button">Copy</button></dd></div>
+        <div><dt>Amount</dt><dd><span id="coAmt2"></span> <button class="linkbtn" data-copy="amount" type="button">Copy</button></dd></div>
+      </dl>
+
+      <form class="co-ref" id="coRefForm" novalidate>
+        <p class="co-step"><span>2</span>Paid already?</p>
+        <p class="co-muted">Enter the 12-digit UTR or transaction ID from your UPI app so we can match your payment.</p>
+        <div class="co-ref-row">
+          <input id="coRef" inputmode="text" autocomplete="off" maxlength="40" placeholder="e.g. 431245678901" aria-label="Transaction reference">
+          <button class="btn btn-line" type="submit">Send</button>
+        </div>
+        <p class="co-msg" id="coRefMsg" role="status"></p>
+      </form>
+
+      <p class="co-safe">Lifora will never ask for your UPI PIN or an OTP. Check the name and amount in your app before you approve.</p>
+    </div>
   </section>
 
   <section id="reported" class="co-card co-state" hidden>
