@@ -121,8 +121,10 @@ function renderPaid(r) {
   show('paid');
 
   // Print once per device; on later visits the receipt is simply there.
+  // ?replay=1 (Studio's "Receipt" button) prints it again every time.
   const seenKey = 'lifora.receipt.' + r.id;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || store.get(seenKey);
+  const replay = params.has('replay');
+  const still = !replay && (matchMedia('(prefers-reduced-motion: reduce)').matches || store.get(seenKey));
   if (still) { screen.set(r.amount); setStage('complete'); }
   else {
     // The screen counts up from ₹0 while the printer confirms.
