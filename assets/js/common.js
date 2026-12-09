@@ -108,6 +108,23 @@ export function toast(message, action) {
 
 /* ---------- load a same-origin script once ---------- */
 const loaded = new Map();
+/* PDFs here are a picture of the page, so links in it are dead. Lay a real
+   link area over every [data-href] element: a page-sized jsPDF (mm) gets a
+   clickable box at the same spot, one box per wrapped line of text. */
+export function addPdfLinks(pdf, page, w = 210, h = 297) {
+  const pr = page.getBoundingClientRect();
+  if (!pr.width || !pr.height) return;
+  page.querySelectorAll('[data-href]').forEach((node) => {
+    const url = node.dataset.href;
+    if (!/^https?:\/\//i.test(url)) return;
+    [...node.getClientRects()].forEach((r) => {
+      if (!r.width || !r.height) return;
+      pdf.link((r.left - pr.left) / pr.width * w, (r.top - pr.top) / pr.height * h,
+        r.width / pr.width * w, r.height / pr.height * h, { url });
+    });
+  });
+}
+
 export function loadScript(src) {
   if (!loaded.has(src)) {
     loaded.set(src, new Promise((resolve, reject) => {
