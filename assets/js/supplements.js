@@ -1,5 +1,5 @@
 import { $, store, readSharedClient, writeSharedClient, fontsReady, frameScheduler, safePart,
-  downloadBlob, toast, loadScript, ICON, dynamicButton } from './common.js';
+  downloadBlob, toast, loadScript, ICON, dynamicButton, addPdfLinks } from './common.js';
 import { db, money, checkoutLink } from './pay-config.js';
 import { DOCTORS } from './rx-config.js';
 import { counter, rupeeCounter } from './counter.js';
@@ -333,8 +333,9 @@ function billDoc() {
   const locals = rows.filter((r) => r.name.trim() && r.local).map((r) => r.name.trim());
   if (locals.length) p.appendChild(el('p', 'doc-note', `Not billed (buy from a local pharmacy): ${locals.join(', ')}.`));
   if (pay && pay.amount === total(clientPrice)) {
-    const box = el('div', 'bill-pay'); const qr = el('div', 'qr'); qr.dataset.qr = pay.link;
-    const txt = el('p'); txt.append(el('b', null, 'Pay online by UPI'), document.createTextNode('Scan the code or open the link to pay.'), el('br'), el('span', null, pay.link));
+    const box = el('div', 'bill-pay'); const qr = el('div', 'qr'); qr.dataset.qr = pay.link; qr.dataset.href = pay.link;
+    const url = el('span', null, pay.link); url.dataset.href = pay.link;   // made clickable in the PDF by addPdfLinks
+    const txt = el('p'); txt.append(el('b', null, 'Pay online by UPI'), document.createTextNode('Scan the code or open the link to pay.'), el('br'), url);
     box.append(qr, txt); p.appendChild(box);
   }
   page.appendChild(p);
@@ -518,6 +519,7 @@ async function pdfFor(kind) {
     const canvas = await window.html2canvas(page, { scale: 2, backgroundColor: '#ffffff', logging: false });
     const pdf = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    addPdfLinks(pdf, page);
     return pdf.output('blob');
   } finally { document.body.classList.remove('exporting'); }
 }
