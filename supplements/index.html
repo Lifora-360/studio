@@ -97,6 +97,15 @@
         <div class="f"><label for="instructions">Printed on the schedule <span class="count">one per line</span></label><textarea id="instructions" rows="6"></textarea></div>
       </div>
 
+      <div class="group" id="secHistory">
+        <h2>Past bills <span class="hint" id="histCount"></span></h2>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="histSearch" type="search" placeholder="Find by client, phone or bill no." aria-label="Find a past bill" autocomplete="off">
+        </div>
+        <ul class="hist" id="histList"><li class="empty">Loading…</li></ul>
+      </div>
+
       <p class="privacy">The schedule has no prices and the bill shows client prices only. The internal cost sheet is never downloaded here: it’s saved privately for Lifora when you download the bill or create its payment link.</p>
       <p style="display:flex;gap:22px;flex-wrap:wrap"><button class="linkbtn" id="resetBtn" type="button">Start a new client</button><button class="linkbtn" id="signout" type="button">Sign out</button></p>
     </div>

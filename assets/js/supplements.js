@@ -50,7 +50,11 @@ function autoBottles(r) {
   return 1;
 }
 function bottles(r) { return r.local ? 0 : (r.manual ? int(r.bottles) : autoBottles(r)); }
-function clientPrice(r) { const c = catFor(r); return c ? Number(c.client_price) : Number(r.price || 0); }
+function clientPrice(r) {
+  // A bill reopened from history keeps the price it was billed at, until the bottle size is changed.
+  if (!r.custom && r.locked && r.locked.pack === r.pack) return Number(r.locked.price);
+  const c = catFor(r); return c ? Number(c.client_price) : Number(r.price || 0);
+}
 function packLabel(r) {
   const c = catFor(r);
   if (!c) return '';
@@ -492,10 +496,113 @@ async function saveCostSheet() {
   const { error } = await client.rpc('save_supplement_order', { p: {
     bill_no: billNo, bill_date: val('cDate'), client_name: val('cName'), client_phone: val('cPhone'), client_address: val('cAddress'),
     doctor_name: val('docName'), days, items, local_items: rows.filter((r) => r.name.trim() && r.local).map((r) => r.name.trim()),
-    payment_request_id: pay && pay.amount === total(clientPrice) ? pay.id : null
+    payment_request_id: pay && pay.amount === total(clientPrice) ? pay.id : null,
+    doc: snapshot()
   } });
   if (error) { console.error(error); toast('The bill is fine, but the cost sheet couldn’t be saved: ' + error.message); return false; }
+  loadHistory();
   return true;
+}
+
+/* ==========================================================================
+   Bill history: every downloaded bill, reopened exactly as it was billed
+   ========================================================================== */
+let pastBills = [];
+// Everything needed to rebuild the bill and schedule later, with the price and bottles billed per row.
+function snapshot() {
+  const d = { v: 1, days, pay: pay && pay.amount === total(clientPrice) ? pay : null };
+  FIELDS.forEach((id) => { d[id] = $(id).value; });
+  d.rows = rows.filter((r) => r.name.trim()).map((r) => {
+    const o = { ...r }; delete o.key;
+    if (!r.local) { o.billedQty = bottles(r); o.billedPrice = clientPrice(r); }
+    return o;
+  });
+  return d;
+}
+const billTotal = (o) => (o.doc && Array.isArray(o.doc.rows)
+  ? o.doc.rows.filter((r) => !r.local).reduce((s, r) => s + int(r.billedQty) * Number(r.billedPrice || 0), 0)
+  : (o.items || []).reduce((s, i) => s + int(i.qty) * Number(i.client || 0), 0));
+
+// Turn a saved row back into an editor row, holding the billed price and bottles.
+function restoreRow(r) {
+  r = { ...r, key: uid++ };
+  if (!r.custom && !catalogue.has(r.name)) {   // no longer in the catalogue: keep it as a custom item
+    r.custom = true; r.price = Number(r.billedPrice ?? (r.locked && r.locked.price) ?? 0); delete r.locked;
+  }
+  if (!r.custom) {
+    const packs = catalogue.get(r.name);
+    if (!packs[r.pack]) r.pack = packs['30s'] ? '30s' : '60s';
+    if (r.billedPrice != null) r.locked = { pack: r.pack, price: Number(r.billedPrice) };
+  }
+  if (!r.local && r.billedQty != null && int(r.billedQty) !== autoBottles(r)) { r.manual = true; r.bottles = int(r.billedQty); }
+  delete r.billedQty; delete r.billedPrice;
+  return r;
+}
+// Bills saved before snapshots existed: rebuild from the billed items.
+function rowsFromItems(o) {
+  const out = (o.items || []).map((i) => {
+    const c = i.pack !== 'custom' && (catalogue.get(i.name) || {})[i.pack];
+    const base = c ? { timing: c.timing || '', m: c.morning, a: c.afternoon, e: c.evening, d: c.dinner } : { timing: '', m: 0, a: 0, e: 0, d: 0 };
+    return { ...base, name: i.name, pack: c ? i.pack : '30s', custom: !c, price: c ? 0 : Number(i.client || 0), local: false, manual: false, bottles: 0, billedQty: i.qty, billedPrice: i.client };
+  });
+  (o.local_items || []).forEach((name) => {
+    const packs = catalogue.get(name); const pack = packs ? (packs['30s'] ? '30s' : '60s') : '30s'; const c = packs && packs[pack];
+    out.push({ name, pack, custom: !c, price: 0, local: true, manual: false, bottles: 0,
+      timing: c ? c.timing || '' : '', m: c ? c.morning : 0, a: c ? c.afternoon : 0, e: c ? c.evening : 0, d: c ? c.dinner : 0 });
+  });
+  return out;
+}
+function openBill(o, { ask = true } = {}) {
+  if (ask && billNo !== o.bill_no && rows.some((r) => r.name.trim())
+    && !confirm(`Open bill ${o.bill_no} for ${o.client_name}? It replaces what is on screen now.`)) return false;
+  const d = o.doc || {};
+  const fallback = { cName: o.client_name, cPhone: o.client_phone, cAddress: o.client_address, cDate: o.bill_date, docName: o.doctor_name };
+  FIELDS.forEach((id) => { const v = d[id] ?? fallback[id]; if (v != null) $(id).value = v; else if (!['docName', 'docQual', 'docReg', 'instructions'].includes(id)) $(id).value = ''; });
+  days = Math.min(365, Math.max(1, int(d.days || o.days) || 30));
+  rows = (Array.isArray(d.rows) ? d.rows : rowsFromItems(o)).map(restoreRow);
+  billNo = o.bill_no;
+  pay = d.pay || null;
+  if (!pay && o.payment_request_id) pay = { id: o.payment_request_id, link: checkoutLink(o.payment_request_id), amount: billTotal(o) };
+  docView = 'bill';
+  document.querySelectorAll('.doc-tabs [data-doc]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.doc === docView)));
+  renderRows(); renderCatalogue(); setDays(days);
+  $('secClient').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  renderHistory();
+  toast(`Opened bill ${o.bill_no}. Download it again any time.`);
+  return true;
+}
+function renderHistory() {
+  const list = $('histList'); if (!list) return;
+  const q = val('histSearch').toLowerCase();
+  list.innerHTML = '';
+  const shown = pastBills.filter((o) => !q || `${o.client_name} ${o.bill_no} ${o.client_phone || ''}`.toLowerCase().includes(q));
+  $('histCount').textContent = pastBills.length ? String(pastBills.length) : '';
+  if (!shown.length) { list.appendChild(el('li', 'empty', pastBills.length ? 'No match.' : 'No bills yet. Every bill you download or make a payment link for is kept here.')); return; }
+  shown.forEach((o) => {
+    const li = el('li', 'hist-item'); if (o.bill_no === billNo) li.classList.add('current');
+    const left = el('div'); left.append(el('b', null, o.client_name), el('div', 'sub', `${o.bill_no}, ${ddmmyyyy(String(o.bill_date || '').slice(0, 10)) || 'no date'}`));
+    const amt = el('div', 'amt', money(billTotal(o)));
+    const acts = el('div', 'hist-acts');
+    const openB = el('button', 'linkbtn', 'Open'); openB.type = 'button';
+    openB.addEventListener('click', () => { openBill(o); });
+    const pdfB = el('button', 'linkbtn', 'Download PDF'); pdfB.type = 'button';
+    pdfB.addEventListener('click', async () => {
+      if (!openBill(o)) return;
+      const b = dynamicButton(pdfB); b.busy('Preparing');
+      try { downloadBlob(await pdfFor('bill'), fileName('bill')); b.flash('Downloaded'); }
+      catch (e) { console.error(e); b.reset(); toast('Couldn’t make the PDF. Try again.'); }
+      finally { render(); }
+    });
+    acts.append(openB, pdfB);
+    li.append(left, amt, acts);
+    list.appendChild(li);
+  });
+}
+async function loadHistory() {
+  const { data, error } = await client.rpc('list_supplement_bills');
+  if (error) { console.error(error); $('histList').innerHTML = ''; $('histList').appendChild(el('li', 'empty', 'Couldn’t load past bills: ' + error.message)); return; }
+  pastBills = Array.isArray(data) ? data : [];
+  renderHistory();
 }
 
 /* ==========================================================================
@@ -572,8 +679,9 @@ async function openApp() {
   changed();
   sectionRail($('rail'), [
     { label: 'Client', el: $('secClient') }, { label: 'Doctor', el: $('secDoctor') }, { label: 'Duration', el: $('secDays') },
-    { label: 'Supplements', el: $('secSups') }, { label: 'Instructions', el: $('secInstr') }
+    { label: 'Supplements', el: $('secSups') }, { label: 'Instructions', el: $('secInstr') }, { label: 'Past bills', el: $('secHistory') }
   ]);
+  loadHistory();
 }
 async function boot() {
   document.querySelectorAll('[data-icon]').forEach((n) => { n.outerHTML = ICON[n.dataset.icon]; });
@@ -615,4 +723,5 @@ $('pdfBtn').addEventListener('click', onPdf);
 $('allBtn').addEventListener('click', onAll);
 $('payBtn').addEventListener('click', createPayLink);
 $('resetBtn').addEventListener('click', resetAll);
+$('histSearch').addEventListener('input', renderHistory);
 boot();
