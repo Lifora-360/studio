@@ -127,7 +127,7 @@ function render() {
     if (r.customer_reference && r.state !== 'paid') acts.appendChild(el('span', 'utr', 'UTR ' + r.customer_reference));
     if (r.state === 'paid' && r.transaction_ref) acts.appendChild(el('span', 'req-sub', 'Ref ' + r.transaction_ref));
     if (r.state === 'paid') {
-      const rc = el('a', 'linkbtn', 'Receipt'); rc.href = checkoutLink(r.id); rc.target = '_blank'; rc.rel = 'noopener';
+      const rc = el('a', 'linkbtn', 'Receipt'); rc.href = checkoutLink(r.id) + '&replay=1'; rc.target = '_blank'; rc.rel = 'noopener';   // replay=1 always shows the printing animation
       const cr = el('button', 'linkbtn', 'Copy receipt link'); cr.type = 'button'; cr.addEventListener('click', () => copy(checkoutLink(r.id), cr));
       acts.append(rc, cr);
     }
