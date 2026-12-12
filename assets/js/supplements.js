@@ -660,7 +660,8 @@ async function loadCatalogue() {
   const { data, error } = await client.rpc('get_supplement_catalogue');   // client prices only
   if (error) throw error;
   catalogue = new Map();
-  (data || []).forEach((r) => { if (!catalogue.has(r.name)) catalogue.set(r.name, {}); catalogue.get(r.name)[r.pack] = r; });
+  // A size priced at ₹0 on the Prices page means it isn't sold in that size.
+  (data || []).filter((r) => Number(r.client_price) > 0).forEach((r) => { if (!catalogue.has(r.name)) catalogue.set(r.name, {}); catalogue.get(r.name)[r.pack] = r; });
   if (!catalogue.size) throw new Error('This account isn’t set up for Lifora Studio yet. Ask the admin to add you as staff.');
 }
 async function openApp() {
