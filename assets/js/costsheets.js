@@ -68,9 +68,19 @@ async function loadCatalogue() {
     .select('name,pack,unit,per_pack,cost_price,client_price,sort,active').eq('active', true).order('sort').order('name').order('pack');
   if (error) { toast('Couldn’t load the supplement list: ' + error.message); return; }
   catalogue = new Map();
-  (data || []).forEach((r) => { if (!catalogue.has(r.name)) catalogue.set(r.name, {}); catalogue.get(r.name)[r.pack] = r; });
+  // A size priced at ₹0 on the Prices page means it isn't sold in that size.
+  (data || []).filter((r) => Number(r.cost_price) > 0).forEach((r) => { if (!catalogue.has(r.name)) catalogue.set(r.name, {}); catalogue.get(r.name)[r.pack] = r; });
 }
 
+// A saved item whose bottle size is no longer sold moves to the size that is, at today's cost.
+function refreshSizes() {
+  let moved = [];
+  draft.items.forEach((it) => {
+    const packs = it.pack !== 'custom' && packsOf(it.name);
+    if (packs && !packs[it.pack]) { applyPack(it, defaultPack(packs)); moved.push(`${it.name} (${it.pack})`); }
+  });
+  return moved;
+}
 function renderItems() {
   const ul = $('items'); ul.innerHTML = '';
   draft.items.forEach((it, i) => {
@@ -139,6 +149,8 @@ function open(o) {
   $('eName').value = draft.client_name || ''; $('ePhone').value = draft.client_phone || ''; $('eAddress').value = draft.client_address || '';
   $('eDate').value = draft.bill_date ? String(draft.bill_date).slice(0, 10) : '';
   $('ePct').value = draft.commission_pct; $('eFee').value = draft.delivery_fee;
+  const moved = refreshSizes();
+  if (moved.length) { dirty = true; toast(`Updated to the size now sold: ${moved.join(', ')}. Save to keep it.`); }
   renderItems();
   $('editor').hidden = false;
   $('pdfBtn').disabled = false; $('shareBtn').disabled = false;
