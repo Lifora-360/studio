@@ -47,20 +47,86 @@ const redraw = frameScheduler(() => {
 function touch() { dirty = true; redraw(); }
 
 /* ---------- editor ---------- */
+// The supplement list from the Prices page (admin can read cost prices).
+// catalogue: name -> { '30s'?: row, '60s'?: row }, in the Prices page order.
+let catalogue = new Map();
+const CUSTOM = '__custom__';
+const packLabelOf = (c) => (!c ? '' : c.unit === 'sprays' ? `${c.per_pack} sprays` : c.unit === 'pack' || !c.per_pack ? 'Pack' : `${c.per_pack} tablets`);
+const packsOf = (name) => catalogue.get(name) || null;
+// Default bottle size: 60s when it has a price, otherwise the only size there is.
+const defaultPack = (packs) => (packs['60s'] ? '60s' : '30s');
+// The 30s/60s switch only shows when both sizes have a price and they actually differ.
+const hasSwitch = (packs) => !!(packs && packs['30s'] && packs['60s']) &&
+  (packs['30s'].per_pack !== packs['60s'].per_pack || Number(packs['30s'].cost_price) !== Number(packs['60s'].cost_price));
+const inCatalogue = (it) => it.pack !== 'custom' && !!(packsOf(it.name) || {})[it.pack];
+function applyPack(it, pack) {
+  const c = packsOf(it.name)[pack];
+  Object.assign(it, { pack, label: packLabelOf(c), cost: Number(c.cost_price), client: Number(c.client_price) });
+}
+async function loadCatalogue() {
+  const { data, error } = await client.from('supplement_catalogue')
+    .select('name,pack,unit,per_pack,cost_price,client_price,sort,active').eq('active', true).order('sort').order('name').order('pack');
+  if (error) { toast('Couldn’t load the supplement list: ' + error.message); return; }
+  catalogue = new Map();
+  (data || []).forEach((r) => { if (!catalogue.has(r.name)) catalogue.set(r.name, {}); catalogue.get(r.name)[r.pack] = r; });
+}
+
 function renderItems() {
   const ul = $('items'); ul.innerHTML = '';
   draft.items.forEach((it, i) => {
     const li = el('li', 'cs-item');
-    const field = (label, key, attrs) => {
-      const w = el('div'); const id = `it-${key}-${i}`; const l = el('label', null, label); l.htmlFor = id;
+    const custom = !inCatalogue(it) && (it.pack === 'custom' || String(it.name || '').trim() !== '' || it._custom);
+    const box = (cls, label, id) => { const w = el('div', cls); const l = el('label', null, label); if (id) l.htmlFor = id; w.appendChild(l); return w; };
+
+    // Item: pick from the supplement list, or type something that isn't in it.
+    const itemBox = box('cs-pick', 'Item', `it-name-${i}`);
+    const sel = el('select'); sel.id = `it-name-${i}`;
+    const ph = el('option', null, 'Choose a supplement'); ph.value = ''; ph.disabled = true; sel.appendChild(ph);
+    catalogue.forEach((_, name) => { const o = el('option', null, name); o.value = name; sel.appendChild(o); });
+    const other = el('option', null, 'Something not in the list'); other.value = CUSTOM; sel.appendChild(other);
+    sel.value = custom ? CUSTOM : inCatalogue(it) ? it.name : '';
+    sel.addEventListener('change', () => {
+      if (sel.value === CUSTOM) { Object.assign(it, { name: inCatalogue(it) ? '' : it.name, pack: 'custom', label: '', _custom: true }); }
+      else { it.name = sel.value; delete it._custom; applyPack(it, defaultPack(packsOf(it.name))); }
+      renderItems(); touch();
+      if (sel.value === CUSTOM) { const n = document.getElementById(`it-custom-${i}`); n && n.focus(); }
+    });
+    itemBox.appendChild(sel);
+    if (custom) {
+      const inp = el('input'); inp.id = `it-custom-${i}`; inp.placeholder = 'Type the item name'; inp.value = it.name || '';
+      inp.setAttribute('aria-label', 'Item name'); inp.autocomplete = 'off';
+      inp.addEventListener('input', () => { it.name = inp.value; touch(); });
+      itemBox.appendChild(inp);
+    }
+
+    // Bottle size: a 30s/60s switch only when both sizes have a price.
+    const sizeBox = box('cs-size', 'Bottle');
+    const packs = !custom && inCatalogue(it) ? packsOf(it.name) : null;
+    if (hasSwitch(packs)) {
+      const g = el('div', 'packs'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Bottle size');
+      ['30s', '60s'].forEach((p) => {
+        const b = el('button', null, p); b.type = 'button'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(it.pack === p));
+        b.title = packLabelOf(packs[p]);
+        b.addEventListener('click', () => { if (it.pack === p) return; applyPack(it, p); renderItems(); touch(); });
+        g.appendChild(b);
+      });
+      sizeBox.appendChild(g);
+    } else if (packs) {
+      sizeBox.appendChild(el('span', 'pack-only', packs['30s'] && packs['60s'] ? 'One size' : `${it.pack} only`));
+    } else sizeBox.appendChild(el('span', 'pack-only', custom ? 'Custom' : '—'));
+
+    const numBox = (label, key, attrs) => {
+      const id = `it-${key}-${i}`; const w = box('cs-' + key, label, id);
       const inp = el('input'); inp.id = id; Object.assign(inp, attrs); inp.value = it[key] ?? '';
-      inp.addEventListener('input', () => { it[key] = attrs.type === 'number' ? num(inp.value) : inp.value; if (key === 'name') it.label = it.label || ''; touch(); });
-      w.append(l, inp); return w;
+      if (key === 'cost') inp.classList.toggle('bad', !(Number(it.cost) > 0));
+      inp.addEventListener('input', () => { it[key] = num(inp.value); if (key === 'cost') inp.classList.toggle('bad', !(it.cost > 0)); touch(); });
+      w.appendChild(inp); return w;
     };
-    const rm = el('button', 'linkbtn', 'Remove'); rm.type = 'button';
+    const rm = el('button', 'linkbtn cs-rm', 'Remove'); rm.type = 'button';
     rm.addEventListener('click', () => { draft.items.splice(i, 1); renderItems(); touch(); });
-    li.append(field('Item', 'name'), field('Qty', 'qty', { type: 'number', min: '0', step: '1', inputMode: 'numeric' }),
-      field('Cost / bottle', 'cost', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal' }), rm);
+    li.append(itemBox, rm, sizeBox,
+      numBox('Qty', 'qty', { type: 'number', min: '0', step: '1', inputMode: 'numeric' }),
+      numBox('Cost / bottle', 'cost', { type: 'number', min: '0', step: '0.01', inputMode: 'decimal' }));
     ul.appendChild(li);
   });
 }
@@ -84,9 +150,13 @@ async function save(e) {
   e && e.preventDefault();
   if (!draft) return;
   if (!draft.client_name.trim()) { toast('Add the client’s name.'); $('eName').focus(); return; }
+  const items = draft.items.filter((i) => String(i.name || '').trim()).map(({ _custom, ...i }) => ({ ...i, name: String(i.name).trim(), qty: Math.trunc(num(i.qty)), cost: num(i.cost) }));
+  const unnamed = draft.items.length - items.length;
+  const noCost = items.filter((i) => !(i.cost > 0)).map((i) => i.name);
+  if (unnamed && !confirm(`${unnamed} item${unnamed === 1 ? ' has' : 's have'} no name and will be left out. Save anyway?`)) return;
+  if (noCost.length && !confirm(`No cost per bottle for ${noCost.join(', ')}. It will count as ₹0. Save anyway?`)) return;
   const b = dynamicButton($('saveBtn'), { full: true });
   b.busy('Saving');
-  const items = draft.items.filter((i) => String(i.name || '').trim()).map((i) => ({ ...i, name: String(i.name).trim(), qty: Math.trunc(num(i.qty)), cost: num(i.cost) }));
   const s = sheetTotals({ ...draft, items });
   const patch = {
     client_name: draft.client_name.trim(), client_phone: (draft.client_phone || '').trim() || null,
@@ -175,6 +245,7 @@ async function enter() {
     { label: 'Saved', el: $('secSaved') }, { label: 'Delivery', el: $('secDelivery') },
     { label: 'Items', el: $('secItems') }, { label: 'Commission', el: $('secMoney') }
   ]);
+  await loadCatalogue();
   load();
 }
 async function boot() {
@@ -199,7 +270,7 @@ $('eAddress').addEventListener('input', () => { draft.client_address = $('eAddre
 $('eDate').addEventListener('input', () => { draft.bill_date = $('eDate').value; touch(); });
 $('ePct').addEventListener('input', () => { draft.commission_pct = Math.min(100, num($('ePct').value)); touch(); });
 $('eFee').addEventListener('input', () => { draft.delivery_fee = num($('eFee').value); touch(); });
-$('addItem').addEventListener('click', () => { draft.items.push({ name: '', pack: 'custom', label: '', qty: 1, cost: 0, client: 0 }); renderItems(); touch(); const n = document.querySelectorAll('.cs-item input'); n[n.length - 3] && n[n.length - 3].focus(); });
+$('addItem').addEventListener('click', () => { draft.items.push({ name: '', pack: '', label: '', qty: 1, cost: 0, client: 0 }); renderItems(); touch(); const n = document.querySelectorAll('.cs-item select'); n[n.length - 1] && n[n.length - 1].focus(); });
 $('editor').addEventListener('submit', save);
 $('pdfBtn').addEventListener('click', onPdf);
 $('shareBtn').addEventListener('click', onShare);
