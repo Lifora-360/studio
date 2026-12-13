@@ -24,14 +24,27 @@ async function fetchRequest() {
   return Array.isArray(data) ? data[0] : data;
 }
 
+function loadImage(src) {
+  return new Promise((ok, fail) => { const img = new Image(); img.onload = () => ok(img); img.onerror = fail; img.src = src; });
+}
+
 async function drawQr(text) {
   await loadScript('../vendor/qrcode-generator-1.4.4.min.js');
-  const qr = window.qrcode(0, 'M');
-  qr.addData(text);
-  qr.make();
-  $('coQr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-  const svg = $('coQr').querySelector('svg');
-  svg.querySelectorAll('path,rect').forEach((p) => { if (p.getAttribute('fill') === 'black' || p.getAttribute('fill') === '#000000') p.setAttribute('fill', '#0e3b38'); });
+  try {
+    // Lifora's lotus shows through the code; the dots and corner squares carry the data.
+    const [{ drawArtQr }, art] = await Promise.all([import('./art-qr.js'), loadImage('../assets/img/qr-art.webp')]);
+    const canvas = document.createElement('canvas');
+    drawArtQr(canvas, text, art, { px: 960, dot: 0.45, halo: 0.9, darken: 0.6, lighten: 0.4 });
+    $('coQr').replaceChildren(canvas);
+    $('coQr').classList.add('qr-art');
+  } catch {
+    // Plain code if the picture can't load.
+    const qr = window.qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+    $('coQr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    $('coQr').querySelectorAll('path,rect').forEach((p) => { if (p.getAttribute('fill') === 'black' || p.getAttribute('fill') === '#000000') p.setAttribute('fill', '#0e3b38'); });
+  }
 }
 
 function renderDue(r) {
