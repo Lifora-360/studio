@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blood report reader · Lifora</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<link rel="preload" href="../assets/fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("gating")</script>
+<script type="module" src="../assets/js/gate.js"></script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/blood.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/img/emblem-sm.webp" alt="" width="30" height="28"><span>Lifora</span></a>
+  <nav class="tabs" aria-label="Tools">
+    <a href="../profile/">Profile picture</a>
+    <a href="../report/">Test report</a>
+    <a href="../prescription/">Prescription</a>
+    <a href="../supplements/">Supplements</a>
+    <a href="../payments/">Payments</a>
+    <a href="./" aria-current="page">Blood report</a>
+  </nav>
+</header>
+
+<main class="studio br">
+  <section class="form-col">
+    <h1 class="form-title">Blood report reader</h1>
+    <p class="form-lede">Upload a lab report. The AI reads every value, flags what’s off and drafts possible treatment and next steps for the doctor to check.</p>
+
+    <form id="upForm" class="group" novalidate>
+      <h2>New report</h2>
+      <label class="drop" id="drop" for="file">
+        <input id="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif">
+        <b id="dropTitle">Choose a PDF or photo</b>
+        <span id="dropSub">or drop it here · PDF, JPG, PNG · up to 15 MB</span>
+      </label>
+      <div class="fields" style="margin-top:16px">
+        <div class="f wide"><label for="ref">Client code or initials <span class="count">no full names</span></label><input id="ref" maxlength="60" autocomplete="off" placeholder="e.g. LF-0142 or R.K." required></div>
+        <div class="f wide"><label for="ctx">Notes for the AI <span class="count">optional</span></label><textarea id="ctx" class="short" maxlength="2000" placeholder="Age, conditions, current medicines, symptoms, what you want checked"></textarea></div>
+      </div>
+      <p class="f"><span class="error" id="upErr" style="display:block"></span></p>
+      <button class="btn btn-primary" type="submit" id="upBtn" style="width:100%">Read report</button>
+      <p class="privacy">Reports are stored privately and open only for people on the Studio list. The AI sees the report itself, so it can see the name printed on it; it is told not to repeat it.</p>
+    </form>
+
+    <section class="group">
+      <h2>Past reports <span class="hint" id="pastCount"></span></h2>
+      <ul class="past" id="past"><li class="muted">Loading…</li></ul>
+    </section>
+  </section>
+
+  <section class="reading" id="reading" aria-live="polite">
+    <div class="empty" id="empty">
+      <p>Pick a report on the left, or upload a new one.</p>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="../assets/js/blood.js"></script>
+</body>
+</html>
