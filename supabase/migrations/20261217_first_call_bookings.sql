@@ -184,15 +184,15 @@ begin
   select f.doctors into free from public.booking_slots(coalesce(p_doctor, 'any')) f where f.starts_at = p_starts_at;
   if free is null then raise exception 'slot_taken'; end if;
 
-  -- "Whoever is free first": the free doctor with fewer calls that day.
+  -- Alternate between doctors (Prakash, 2026-12-17): of the doctors free at this time,
+  -- the one who was given a booking least recently takes it.
   select d into pick from unnest(free) d
-  order by (select count(*) from public.bookings b where b.doctor_id = d and b.status = 'booked'
-              and (b.starts_at at time zone s.tz)::date = (p_starts_at at time zone s.tz)::date), random()
+  order by (select max(b.created_at) from public.bookings b where b.doctor_id = d and b.status <> 'cancelled') asc nulls first, d
   limit 1;
 
-  insert into public.bookings (doctor_id, starts_at, ends_at, first_name, last_name, email, whatsapp, country, help_with, visitor_tz)
+  insert into public.bookings (doctor_id, starts_at, ends_at, first_name, last_name, email, whatsapp, country, help_with, visitor_tz, created_at)
   values (pick, p_starts_at, p_starts_at + make_interval(mins => s.slot_minutes), trim(p_first), trim(p_last), em, wa,
-          trim(p_country), trim(p_help), left(p_tz, 64))
+          trim(p_country), trim(p_help), left(p_tz, 64), clock_timestamp())
   returning id into new_id;
 
   return query
@@ -208,6 +208,6 @@ create trigger bookings_touch before update on public.bookings for each row exec
 revoke execute on function public.booking_slots(text) from public;
 revoke execute on function public.booking_info() from public;
 revoke execute on function public.book_first_call(text, timestamptz, text, text, text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.booking_slots(text) to anon, authenticated;
+grant execute on function public.booking_slots(text) to anon, authenticated, service_role;
 grant execute on function public.booking_info() to anon, authenticated;
 grant execute on function public.book_first_call(text, timestamptz, text, text, text, text, text, text, text) to service_role;
