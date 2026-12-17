@@ -1,0 +1,44 @@
+/* Bookings page (first calls booked from the website). Builds on base.css and pay.css. */
+.bk-count { font: 500 15px var(--sans); color: var(--teal); margin: 0; }
+.bk-list { display: grid; gap: 0; }
+.bk-day { font: 500 20px/1.2 var(--serif); color: var(--teal); margin: 22px 0 6px; }
+.bk-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 20px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.bk-time strong { display: block; font: 600 17px var(--sans); color: var(--teal); font-variant-numeric: tabular-nums; }
+.bk-time span { font-size: 13px; color: var(--muted); }
+.bk-who strong { font-size: 15.5px; }
+.bk-who p { margin: 3px 0 0; font-size: 13.5px; color: var(--muted); }
+.bk-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.bk-links a { color: var(--teal); font-weight: 600; }
+.bk-note { margin-top: 8px; width: 100%; max-width: 420px; border: 1px dashed var(--line-2); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; background: transparent; }
+.bk-note:focus { border-style: solid; border-color: var(--teal); outline: none; }
+.bk-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.bk-acts .btn { padding: 8px 12px; font-size: 13px; }
+.bk-empty { color: var(--muted); padding: 18px 0; margin: 0; }
+.bk-err { font-size: 13px; color: var(--alert); margin-left: 10px; }
+
+.bk-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.hr-doc + .hr-doc { margin-top: 26px; }
+.hr-doc h3 { font: 500 19px var(--serif); color: var(--teal); margin: 0 0 8px; }
+.hr-row { display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.hr-day { font-size: 13px; font-weight: 600; color: var(--muted); }
+.hr-slots { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.hr-pill { display: inline-flex; align-items: center; gap: 4px; background: var(--mist); border-radius: 999px; padding: 3px 4px 3px 11px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.hr-pill button { border: 0; background: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 6px; cursor: pointer; border-radius: 999px; }
+.hr-pill button:hover { background: #fff; color: var(--alert); }
+.hr-add { border: 0; background: none; color: var(--teal); font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 4px 6px; }
+.hr-new { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.hr-new input { border: 1px solid var(--line-2); border-radius: 6px; padding: 4px 6px; font-size: 13px; }
+.hr-new .btn { padding: 5px 10px; font-size: 12.5px; }
+
+.bk-off { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; font-size: 13.5px; }
+.bk-off li { display: flex; justify-content: space-between; gap: 12px; }
+.set-doc { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.set-doc input[type="email"] { border: 1px solid var(--line-2); border-radius: 8px; padding: 8px 10px; font-size: 14px; min-width: 0; }
+.set-on { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .bk-cols { grid-template-columns: 1fr; gap: 0; }
+  .bk-row { grid-template-columns: 82px minmax(0, 1fr); }
+  .bk-acts { grid-column: 2; justify-content: flex-start; }
+  .set-doc { grid-template-columns: 1fr; gap: 6px; }
+}

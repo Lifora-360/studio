@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bookings · Lifora</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
+<script>document.documentElement.classList.add("gating")</script>
+<script type="module" src="../assets/js/gate.js"></script>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/pay.css">
+<link rel="stylesheet" href="../assets/css/bookings.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="../"><img src="../assets/img/emblem-sm.webp" alt="" width="30" height="28"><span>Lifora</span></a>
+  <nav class="tabs" aria-label="Tools">
+    <a href="../profile/">Profile picture</a>
+    <a href="../report/">Test report</a>
+    <a href="../prescription/">Prescription</a>
+    <a href="../supplements/">Supplements</a>
+    <a href="../payments/">Payments</a>
+    <a href="./" aria-current="page">Bookings</a>
+  </nav>
+</header>
+
+<main class="pay-admin bk">
+  <div class="pay-head">
+    <div>
+      <h1 class="form-title">First-call bookings</h1>
+      <p class="form-lede">Calls booked from the Contact page of the website. Times here are India time.</p>
+    </div>
+    <p class="bk-count" id="bkCount"></p>
+  </div>
+
+  <section class="group">
+    <h2>Bookings</h2>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" data-f="upcoming" aria-pressed="true">Upcoming</button>
+      <button type="button" data-f="past" aria-pressed="false">Past</button>
+      <button type="button" data-f="cancelled" aria-pressed="false">Cancelled</button>
+      <input id="bkSearch" type="search" placeholder="Search name, email, number" aria-label="Search bookings">
+    </div>
+    <div id="bkList" class="bk-list" aria-live="polite"></div>
+  </section>
+
+  <div class="bk-cols">
+    <section class="group">
+      <h2>Weekly hours <span class="hint">India time</span></h2>
+      <div id="hours"></div>
+    </section>
+
+    <div>
+      <section class="group">
+        <h2>Leave and blocked time</h2>
+        <form id="offForm" class="fields" novalidate>
+          <div class="f"><label for="offDoc">Doctor</label><select id="offDoc"></select></div>
+          <div class="f"><label for="offNote">Note <span class="count">optional</span></label><input id="offNote" maxlength="120" placeholder="e.g. Conference"></div>
+          <div class="f"><label for="offFrom">From</label><input id="offFrom" type="datetime-local" required></div>
+          <div class="f"><label for="offTo">To</label><input id="offTo" type="datetime-local" required></div>
+          <div class="f wide"><button class="btn btn-line" type="submit">Block this time</button> <span class="bk-err" id="offErr"></span></div>
+        </form>
+        <ul id="offList" class="bk-off"></ul>
+      </section>
+
+      <section class="group">
+        <h2>Settings</h2>
+        <form id="setForm" class="fields" novalidate>
+          <div class="f"><label for="sLen">Call length</label><div class="unit"><input id="sLen" type="number" min="10" max="120" step="5"><span>min</span></div></div>
+          <div class="f"><label for="sGap">Gap after each call</label><div class="unit"><input id="sGap" type="number" min="0" max="60" step="5"><span>min</span></div></div>
+          <div class="f"><label for="sAhead">Book up to</label><div class="unit"><input id="sAhead" type="number" min="1" max="60"><span>days</span></div></div>
+          <div class="f"><label for="sNotice">Shortest notice</label><div class="unit"><input id="sNotice" type="number" min="0" max="168"><span>hours</span></div></div>
+          <div class="f wide"><label for="sMode">How the call happens</label>
+            <select id="sMode"><option value="whatsapp">Doctor calls on WhatsApp</option><option value="phone">Doctor phones</option><option value="meet">Doctor sends a video link</option></select></div>
+          <div class="wide" id="docSettings"></div>
+          <div class="f wide"><button class="btn btn-primary" type="submit">Save settings</button> <span class="bk-err" id="setErr"></span></div>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module" src="../assets/js/bookings.js"></script>
+</body>
+</html>
