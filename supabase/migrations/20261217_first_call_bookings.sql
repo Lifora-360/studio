@@ -1,6 +1,6 @@
 -- First-call bookings from the public website (lifora360health.com/contact).
--- Visitors fill a short form, pick a doctor (or "whoever is free first") and a free slot.
--- Visitors can only read free start times. Booking goes through the Edge Function "book-call",
+-- Visitors fill a short form and pick a free slot; calls go to the doctors in turn.
+-- Visitors can only read free start times (booking_free_times), never doctor names. Booking goes through the Edge Function "book-call",
 -- which checks the spam token, calls book_first_call() as service_role and sends the emails.
 -- Staff see and manage everything in Studio (/bookings/).
 
@@ -101,7 +101,7 @@ end $$;
 -- Staff cannot insert bookings by hand through the table (they come from the website); they can update status and notes.
 revoke insert, delete on table public.bookings from authenticated;
 
--- 7. Free start times for the next days_ahead days. Public: returns times and doctor ids only.
+-- 7. Free start times for the next days_ahead days, with which doctors are free. Internal.
 create or replace function public.booking_slots(p_doctor text default 'any')
 returns table (starts_at timestamptz, doctors text[])
 language plpgsql stable security definer set search_path = pg_catalog, public
@@ -138,15 +138,18 @@ begin
   order by c.st;
 end $$;
 
--- Public facts the booking widget needs: doctors, call length, how the call happens.
+-- What the public website sees: free start times only. No doctor names (Prakash, 2026-12-17).
+create or replace function public.booking_free_times()
+returns table (starts_at timestamptz)
+language sql stable security definer set search_path = pg_catalog, public
+as $$ select f.starts_at from public.booking_slots('any') f $$;
+
+-- Public facts the booking widget needs: call length and how the call happens.
 create or replace function public.booking_info()
 returns jsonb
 language sql stable security definer set search_path = pg_catalog, public
 as $$
-  select jsonb_build_object(
-    'slot_minutes', s.slot_minutes, 'call_mode', s.call_mode, 'days_ahead', s.days_ahead,
-    'doctors', coalesce((select jsonb_agg(jsonb_build_object('id', d.id, 'name', d.name) order by d.sort)
-                         from public.booking_doctors d where d.active), '[]'::jsonb))
+  select jsonb_build_object('slot_minutes', s.slot_minutes, 'call_mode', s.call_mode, 'days_ahead', s.days_ahead)
   from public.booking_settings s where s.id
 $$;
 
@@ -205,9 +208,11 @@ as $$ begin new.updated_at := now(); return new; end $$;
 drop trigger if exists bookings_touch on public.bookings;
 create trigger bookings_touch before update on public.bookings for each row execute function public.bookings_touch();
 
-revoke execute on function public.booking_slots(text) from public;
+revoke execute on function public.booking_slots(text) from public, anon;
+revoke execute on function public.booking_free_times() from public;
 revoke execute on function public.booking_info() from public;
 revoke execute on function public.book_first_call(text, timestamptz, text, text, text, text, text, text, text) from public, anon, authenticated;
-grant execute on function public.booking_slots(text) to anon, authenticated, service_role;
+grant execute on function public.booking_slots(text) to authenticated, service_role;
+grant execute on function public.booking_free_times() to anon, authenticated;
 grant execute on function public.booking_info() to anon, authenticated;
 grant execute on function public.book_first_call(text, timestamptz, text, text, text, text, text, text, text) to service_role;
