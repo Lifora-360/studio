@@ -1,7 +1,7 @@
 // Edge Function "book-call": the only way a website visitor can book a first call.
 // 1. Checks the Cloudflare Turnstile spam token (when TURNSTILE_SECRET is set) and a hidden honeypot field.
 // 2. Calls book_first_call() with the service role (it validates, locks and prevents double booking).
-// 3. Emails the visitor and the doctor, each with a calendar invite (when SMTP_USER and SMTP_PASS are set).
+// 3. Emails the visitor (no doctor name: Prakash wants visitors to see none) and the doctor, each with a calendar invite (when SMTP_USER and SMTP_PASS are set).
 //
 // Secrets: TURNSTILE_SECRET, SMTP_USER (e.g. admin@lifora360health.com), SMTP_PASS (Google app password),
 // optional MAIL_FROM (default "Lifora <contact@lifora360health.com>"), optional TEAM_EMAIL (default contact@).
@@ -145,15 +145,15 @@ Deno.serve(async (req) => {
       const mode = MODE[bk.call_mode] ?? MODE.whatsapp;
       await mail.sendMail({
         from, to: email, replyTo: team,
-        subject: `Your call with ${bk.doctor_name} is booked`,
-        text: `Hi ${first},\n\nYour first call with ${bk.doctor_name} is booked for ${when(start, tz)}.\n${mode} We'll use ${wa}.\n\nNeed to change the time? Just reply to this email or message us on WhatsApp.\n\nLifora`,
-        html: page(`Your call with ${esc(bk.doctor_name)} is booked.`, [
+        subject: `Your call with a Lifora doctor is booked`,
+        text: `Hi ${first},\n\nYour first call with a Lifora doctor is booked for ${when(start, tz)}.\n${mode} We'll use ${wa}.\n\nNeed to change the time? Just reply to this email or message us on WhatsApp.\n\nLifora`,
+        html: page(`Your booking with the doctor is done.`, [
           `Hi ${esc(first)},`,
           `<b>${esc(when(start, tz))}</b>`,
           `${esc(mode)} We'll use ${esc(wa)}.`,
           `Need to change the time? Just reply to this email or message us on WhatsApp.`,
         ]),
-        icalEvent: { filename: "lifora-call.ics", method: "PUBLISH", content: invite(bk.booking_id, start, end, `Lifora call with ${bk.doctor_name}`, mode, team) },
+        icalEvent: { filename: "lifora-call.ics", method: "PUBLISH", content: invite(bk.booking_id, start, end, `Lifora call with a doctor`, mode, team) },
       });
       const to = [bk.doctor_email, team].filter(Boolean).join(", ");
       await mail.sendMail({
@@ -168,5 +168,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json({ ok: true, doctor: bk.doctor_name, starts_at: bk.starts_at, ends_at: bk.ends_at, call_mode: bk.call_mode, emailed }, 200, origin);
+  return json({ ok: true, starts_at: bk.starts_at, ends_at: bk.ends_at, call_mode: bk.call_mode, emailed }, 200, origin);
 });

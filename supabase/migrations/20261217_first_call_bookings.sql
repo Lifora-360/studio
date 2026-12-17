@@ -36,10 +36,11 @@ create table if not exists public.booking_hours (
   end_time time not null,
   check (end_time > start_time)
 );
--- Placeholder hours until the doctors give theirs: Mon to Sat, 10:00-13:00 and 18:00-20:00 IST.
+-- Placeholder hours until the doctors give theirs: every day including Sunday (Prakash, 2026-12-17),
+-- 10:00-13:00 and 18:00-20:00 IST.
 insert into public.booking_hours (doctor_id, weekday, start_time, end_time)
 select d, w, s::time, e::time
-from unnest(array['prakash', 'sajith']) d, generate_series(1, 6) w,
+from unnest(array['prakash', 'sajith']) d, generate_series(0, 6) w,
      (values ('10:00', '13:00'), ('18:00', '20:00')) v(s, e)
 where not exists (select 1 from public.booking_hours);
 
@@ -52,6 +53,11 @@ create table if not exists public.booking_time_off (
   note text check (length(note) <= 120),
   check (ends_at > starts_at)
 );
+-- No calls on 18 and 19 December 2026 (Prakash, 2026-12-17: YESCON stall days).
+insert into public.booking_time_off (doctor_id, starts_at, ends_at, note)
+select d, '2026-12-18 00:00+05:30', '2026-12-20 00:00+05:30', 'YESCON'
+from unnest(array['prakash', 'sajith']) d
+where not exists (select 1 from public.booking_time_off where note = 'YESCON');
 
 -- 5. Bookings. Only what is needed to make the call: no medical details.
 create table if not exists public.bookings (
